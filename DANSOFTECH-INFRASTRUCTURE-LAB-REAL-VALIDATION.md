@@ -172,7 +172,7 @@ The main server of the laboratory is a physical machine running:
 
 
 
-\### AMD Ryzen 5 5600GT
+\### AMD Ryzen 7 5700G
 
 
 
@@ -180,7 +180,7 @@ The main management workstation includes:
 
 
 
-\- AMD Ryzen 5 5600GT
+\- AMD Ryzen 7 5700G
 
 \- 32 GB RAM
 

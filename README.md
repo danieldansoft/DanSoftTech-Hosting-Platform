@@ -23,7 +23,7 @@ Documentação operacional para criação e publicação de novos subdomínios u
 - 16GB RAM
 - Nobreak PW 2000
 - Ambiente climatizado
-- Estação Ryzen 5 5600GT com 32GB RAM
+- Estação Ryzen 7 5700G com 32GB RAM
 
 ### Servidor
 - Windows Server 2025
@@ -35,7 +35,7 @@ Documentação operacional para criação e publicação de novos subdomínios u
 - Active Directory
 
 ### Estação de Gerenciamento
-- AMD Ryzen 5 5600GT
+- AMD Ryzen 7 5700G
 - 32GB RAM
 - FileZilla
 - Visual Studio Code
@@ -219,6 +219,8 @@ Test-Path C:\SFTP\htdocs\suporte
 - https://dansoftech.com.br
 - https://suporte.dansoftech.com.br
 - https://cris.dansoftech.com.br
+- https://criscerri.com.br
+- https://www.criscerri.com.br
 - https://tecnetsys.dansoftech.com.br
 - https://formulario.dansoftech.com.br
 
