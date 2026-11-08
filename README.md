@@ -214,19 +214,20 @@ Test-Path C:\SFTP\htdocs\suporte
 * [x] Teste HTTP OK
 * [x] Teste SFTP OK
 
-## Subdomínios Ativos
+## Domínios Oficiais
 
 - https://dansoftech.com.br
-- https://suporte.dansoftech.com.br
-- https://cris.dansoftech.com.br
 - https://criscerri.com.br
-- https://www.criscerri.com.br
+
+## Subdomínios Ativos
+
+- https://suporte.dansoftech.com.br
 - https://tecnetsys.dansoftech.com.br
 - https://formulario.dansoftech.com.br
 
 ## Status Final
 
-🟢 SUBDOMÍNIO ONLINE E FUNCIONAL
+🟢 DOMINIOS E SUBDOMÍNIOS ONLINE E FUNCIONAL
 
 ---
 
