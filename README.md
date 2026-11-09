@@ -1,80 +1,136 @@
-# DanSoftTech-Hosting-Platform
+# DanSofTech Hosting Platform
 
-Infrastructure Lab based on Windows Server 2025, Cloudflare Tunnel, Apache/XAMPP, Active Directory, OpenSSH/SFTP, and multi-site hosting.
+**Infrastructure Lab | Windows Server 2025 | Cloudflare Tunnel | Apache | Multi-Site Hosting**
 
-## Provisionamento de Subdomínios no Windows Server 2025
+> Plataforma de infraestrutura e hospedagem desenvolvida no ambiente DanSofTech, com publicação de sites, provisionamento de subdomínios, acesso SFTP e gerenciamento centralizado.
 
-Documentação operacional para criação e publicação de novos subdomínios utilizando:
+---
 
-* Windows Server 2025
-* Apache (XAMPP)
-* Cloudflare Tunnel
-* OpenSSH/SFTP
-* Active Directory
-* FileZilla
-* MikroTik RouterOS
+## 1. Visão Geral
 
-## Ambiente
+O DanSofTech Hosting Platform documenta a infraestrutura utilizada para hospedagem e publicação de sites, integrando:
 
-### Infraestrutura Física
-
-- SERVER2025
-- NVMe Kingston 1TB
-- 16GB RAM
-- Nobreak PW 2000
-- Ambiente climatizado
-- Estação Ryzen 7 5700G com 32GB RAM
-
-### Servidor
 - Windows Server 2025
-- NVMe SSD 1TB
-- 16GB RAM
-- Apache/XAMPP
+- Apache / XAMPP
 - Cloudflare Tunnel
-- OpenSSH Server
+- VirtualHosts
+- OpenSSH / SFTP
+- Symlinks para diretórios de hospedagem
 - Active Directory
+- MikroTik RouterOS
+- FileZilla
+- Visual Studio Code
 
-### Estação de Gerenciamento
+O projeto registra procedimentos operacionais, configuracoes e validacoes utilizadas no ambiente.
+
+---
+
+## 2. Infraestrutura
+
+### 2.1 Ambiente Fisico
+
+| Componente | Especificacao |
+|---|---|
+| Servidor | SERVER2025 |
+| Armazenamento | NVMe Kingston 1TB |
+| Memória | 16GB RAM |
+| Energia | Nobreak PW 2000 |
+| Ambiente | Climatizado |
+| Estacao de gerenciamento | AMD Ryzen 7 5700G |
+| Memória da estacao | 32GB RAM |
+
+### 2.2 Servidor
+
+| Componente | Configuração |
+|---|---|
+| Sistema operacional | Windows Server 2025 |
+| Armazenamento | NVMe SSD 1TB |
+| Memória | 16GB RAM |
+| Web Server | Apache / XAMPP |
+| Conectividade externa | Cloudflare Tunnel |
+| Acesso remoto a arquivos | OpenSSH Server / SFTP |
+| Diretorio de hospedagem | C:\xampp\htdocs |
+| Integração de diretórios | Symlinks |
+| Servicos de rede | Active Directory |
+
+### 2.3 Estacao de Gerenciamento
+
 - AMD Ryzen 7 5700G
 - 32GB RAM
 - FileZilla
 - Visual Studio Code
-
-## Arquitetura
-
-```text
-Internet
-   ↓
-Cloudflare Tunnel
-   ↓
-Apache/XAMPP
-   ↓
-VirtualHosts
-   ↓
-HTDOCS
-   ↓
-SFTP Chroot
-```
+- PowerShell 7
 
 ---
 
-## 1. Criar rota DNS no Cloudflare Tunnel
+## 3. Arquitetura de Publicação
 
-Exemplo:
+```text
+                    INTERNET
+                       |
+                       v
+               CLOUDFLARE EDGE
+                       |
+                       v
+              CLOUDFLARE TUNNEL
+                       |
+                       v
+             WINDOWS SERVER 2025
+                       |
+                       v
+                 APACHE / XAMPP
+                       |
+                       v
+                VIRTUALHOSTS
+                       |
+                       v
+               C:\xampp\htdocs
+                       |
+                       v
+                 SYMLINK SFTP
+                       |
+                       v
+                 C:\SFTP\htdocs
+```
+
+### Fluxo operacional
+
+1. O dominio e configurado no Cloudflare.
+2. O hostname e associado ao Cloudflare Tunnel.
+3. O Apache recebe a requisicao HTTP local.
+4. O VirtualHost direciona a requisicao para o DocumentRoot.
+5. Os arquivos do site ficam em `C:\xampp\htdocs`.
+6. O acesso SFTP utiliza os diretórios disponibilizados por Symlink.
+
+---
+
+## 4. Provisionamento de Sites e Subdomínios
+
+Este procedimento descreve a criacao de um novo site no ambiente Windows Server 2025.
+
+### 4.1 Criar rota DNS no Cloudflare Tunnel
+
+Exemplo para o subdominio `suporte.dansoftech.com.br`:
 
 ```powershell
 cloudflared tunnel route dns dansoftech suporte.dansoftech.com.br
+```
 
+Reiniciar o servico:
+
+```powershell
 taskkill /F /IM cloudflared.exe
 
 Start-Service Cloudflared
 
 sc query Cloudflared
+
+Get-Service Cloudflared
 ```
 
----
+> Execute a interrupcao do processo somente quando necessario e em janela operacional apropriada.
 
-## 2. Criar pasta do site
+### 4.2 Criar diretorio do site
 
 CMD:
 
@@ -85,23 +141,25 @@ cmd /c mkdir C:\xampp\htdocs\suporte
 PowerShell:
 
 ```powershell
-mkdir C:\xampp\htdocs\suporte
+New-Item -ItemType Directory -Path C:\xampp\htdocs\suporte
 ```
 
----
+### 4.3 Configurar Cloudflare Tunnel
 
-## 3. Adicionar no config.yml
+Arquivo:
 
-Adicionar na penúltima linha:
+```text
+C:\Program Files (x86)\cloudflared\config.yml
+```
+
+Adicionar a entrada correspondente ao hostname na lista `ingress`, respeitando a ordem das regras e mantendo a regra final existente:
 
 ```yaml
 - hostname: suporte.dansoftech.com.br
   service: http://127.0.0.1:80
 ```
 
----
-
-## 4. Backup do VirtualHost
+### 4.4 Backup do VirtualHost
 
 ```powershell
 if (!(Test-Path "C:\Backup")) {
@@ -115,9 +173,15 @@ Copy-Item `
 "C:\Backup\httpd-vhosts_$Data.bak"
 ```
 
----
+### 4.5 Configurar Apache VirtualHost
 
-## 5. Adicionar VirtualHost
+Arquivo:
+
+```text
+C:\xampp\apache\conf\extra\httpd-vhosts.conf
+```
+
+Exemplo:
 
 ```apache
 <VirtualHost *:80>
@@ -136,25 +200,29 @@ Copy-Item `
 </VirtualHost>
 ```
 
----
-
-## 6. Validar e reiniciar Apache
+### 4.6 Validar e reiniciar Apache
 
 ```powershell
 Stop-Service Apache2.4 -Force -ErrorAction SilentlyContinue
 
 C:\xampp\apache\bin\httpd.exe -t
-# Resultado esperado:
-# Syntax OK
+```
 
+Resultado esperado:
+
+```text
+Syntax OK
+```
+
+Reiniciar:
+
+```powershell
 Restart-Service Apache2.4 -Force -ErrorAction SilentlyContinue
 
 Get-Service Apache2.4
 ```
 
----
-
-## 7. Reiniciar Cloudflare
+### 4.7 Reiniciar Cloudflare Tunnel
 
 ```powershell
 taskkill /F /IM cloudflared.exe
@@ -166,23 +234,21 @@ sc query Cloudflared
 Get-Service Cloudflared
 ```
 
----
-
-## 8. Validar DNS
+### 4.8 Validar DNS
 
 ```powershell
 nslookup suporte.dansoftech.com.br
 ```
 
-ou
+Alternativa:
 
 ```powershell
 Resolve-DnsName suporte.dansoftech.com.br
 ```
 
----
+### 4.9 Criar Symlink SFTP
 
-## 9. Criar Symlink SFTP
+CMD:
 
 ```cmd
 cmd /c mklink /D C:\SFTP\htdocs\suporte C:\xampp\htdocs\suporte
@@ -191,45 +257,130 @@ cmd /c mklink /D C:\SFTP\htdocs\suporte C:\xampp\htdocs\suporte
 Validar:
 
 ```powershell
-dir C:\SFTP\htdocs
-
-# ou
+Get-ChildItem C:\SFTP\htdocs
 
 Test-Path C:\SFTP\htdocs\suporte
 ```
 
 ---
 
-## Checklist Final
+## 5. Estrutura de Diretórios
 
-* [x] DNS Cloudflare criado
-* [x] Pasta HTDOCS criada
-* [x] config.yml atualizado
-* [x] Backup realizado
-* [x] VirtualHost criado
-* [x] Apache validado (Syntax OK)
-* [x] Apache reiniciado
-* [x] Cloudflared reiniciado
-* [x] Symlink SFTP criado
-* [x] Teste HTTP OK
-* [x] Teste SFTP OK
+### Hospedagem Apache
 
-## Domínios Oficiais
+```text
+C:\xampp\htdocs\
+    |
+    +-- suporte\
+    |
+    +-- tecnetsys\
+    |
+    +-- formulario\
+```
 
-- https://dansoftech.com.br
-- https://criscerri.com.br
+### Acesso SFTP
 
-## Subdomínios Ativos
+```text
+C:\SFTP\htdocs\
+    |
+    +-- suporte  -> C:\xampp\htdocs\suporte
+    |
+    +-- tecnetsys -> C:\xampp\htdocs\tecnetsys
+    |
+    +-- formulario -> C:\xampp\htdocs\formulario
+```
 
-- https://suporte.dansoftech.com.br
-- https://tecnetsys.dansoftech.com.br
-- https://formulario.dansoftech.com.br
-
-## Status Final
-
-🟢 DOMINIOS E SUBDOMÍNIOS ONLINE E FUNCIONAL
+> Os destinos dos Symlinks devem corresponder aos diretórios efetivamente existentes no servidor.
 
 ---
 
+## 6. Segurança e Boas Praticas
+
+- Realizar backup antes de modificar configuracoes.
+- Validar a sintaxe do Apache antes de reiniciar.
+- Preservar o arquivo `config.yml` do Cloudflare Tunnel.
+- Manter a regra final de ingress do Tunnel.
+- Evitar exposicao desnecessaria de diretórios.
+- Utilizar `Options -Indexes` nos VirtualHosts.
+- Preservar permissões e restricoes dos usuarios SFTP.
+- Validar DNS, HTTP e SFTP apos cada provisionamento.
+- Manter histórico das alteracoes e backups.
+- Nao versionar credenciais, tokens ou arquivos secretos.
+
+---
+
+## 7. Checklist Operacional
+
+### Provisionamento
+
+- [x] DNS Cloudflare criado
+- [x] Pasta HTDOCS criada
+- [x] config.yml atualizado
+- [x] Backup realizado
+- [x] VirtualHost criado
+- [x] Apache validado (Syntax OK)
+- [x] Apache reiniciado
+- [x] Cloudflared reiniciado
+- [x] Symlink SFTP criado
+- [x] Teste HTTP OK
+- [x] Teste SFTP OK
+
+---
+
+## 8. Dominios Oficiais
+
+| Dominio | Finalidade |
+|---|---|
+| https://dansoftech.com.br | Dominio principal DanSofTech |
+| https://www.dansoftech.com.br | Acesso WWW DanSofTech |
+| https://criscerri.com.br | Dominio principal CrisCerri |
+| https://www.criscerri.com.br | Acesso WWW CrisCerri |
+
+---
+
+## 9. Subdomínios Ativos
+
+| Subdominio | Projeto |
+|---|---|
+| https://suporte.dansoftech.com.br | Suporte DanSofTech |
+| https://tecnetsys.dansoftech.com.br | TecNetSys |
+| https://formulario.dansoftech.com.br | Formularios |
+
+---
+
+## 10. Status da Infraestrutura
+
+**Status documentado:** domínios e subdomínios online e funcionais.
+
+```text
+DanSofTech Hosting Platform
+Windows Server 2025
+Apache / XAMPP
+Cloudflare Tunnel
+OpenSSH / SFTP
+Multi-Site Hosting
+```
+
+---
+
+## 11. Histórico e Governanca
+
+Este README constitui a documentacao principal do projeto DanSofTech Hosting Platform.
+
+Alteracoes de infraestrutura devem ser acompanhadas de:
+
+- Backup de configuracoes.
+- Registro da modificacao.
+- Validacao tecnica.
+- Atualizacao documental.
+- Revisão antes de commit e push.
+
+---
+
+## 12. Creditos
+
 **Autor:** Daniel Cerri Ribeiro
-**Projeto:** DanSoftTech Infrastructure Lab
+**Projeto:** DanSofTech Infrastructure Lab
+**Organização:** DanSofTech & Cobaltech
+
+---
