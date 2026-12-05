@@ -8,6 +8,10 @@
 
 [Acesse o currículo profissional de Daniel Cerri Ribeiro](https://danieldansoft.github.io/DanSoftTech-Hosting-Platform/curriculo/).
 
+### DanSoftTech Infrastructure Lab
+
+[Acesse a documentação HTML do laboratório de infraestrutura](https://danieldansoft.github.io/DanSoftTech-Hosting-Platform/laboratorio/).
+
 ---
 
 ## 1. Visão Geral
