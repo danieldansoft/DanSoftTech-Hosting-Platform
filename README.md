@@ -4,6 +4,10 @@
 
 > Plataforma de infraestrutura e hospedagem desenvolvida no ambiente DanSofTech, com publicação de sites, provisionamento de subdomínios, acesso SFTP e gerenciamento centralizado.
 
+## Currículo profissional
+
+[Acesse o currículo profissional de Daniel Cerri Ribeiro](https://danieldansoft.github.io/DanSoftTech-Hosting-Platform/curriculo/).
+
 ---
 
 ## 1. Visão Geral
